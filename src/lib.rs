@@ -46,18 +46,18 @@ pub enum QuicBody {
 /// ClientBody variantes for recv and bidi
 pub enum ClientBody {
     /// QUIC client recv stream
-    Recv(h3::client::RequestStream<RecvStream, Bytes>),
+    Recv(Box<h3::client::RequestStream<RecvStream, Bytes>>),
     /// QUIC client bidy stream
-    Bidi(h3::client::RequestStream<BidiStream<Bytes>, Bytes>),
+    Bidi(Box<h3::client::RequestStream<BidiStream<Bytes>, Bytes>>),
 }
 
 #[cfg(feature = "h3")]
 /// ServerBody variantes for recv and bidi
 pub enum ServerBody {
     /// QUIC client recv stream
-    Recv(h3::server::RequestStream<RecvStream, Bytes>),
+    Recv(Box<h3::server::RequestStream<RecvStream, Bytes>>),
     /// QUIC server bidi stream
-    Bidi(h3::server::RequestStream<BidiStream<Bytes>, Bytes>),
+    Bidi(Box<h3::server::RequestStream<BidiStream<Bytes>, Bytes>>),
 }
 
 impl HttpBody {
@@ -85,7 +85,7 @@ impl HttpBody {
     pub fn quic_client_recv(
         stream: h3::client::RequestStream<h3_quinn::RecvStream, Bytes>,
     ) -> Self {
-        HttpBody::Quic(QuicBody::Client(ClientBody::Recv(stream)))
+        HttpBody::Quic(QuicBody::Client(ClientBody::Recv(Box::new(stream))))
     }
 
     /// Create a new HttpBody from a QUIC server stream, it is intended to be used
@@ -100,7 +100,7 @@ impl HttpBody {
     pub fn server_recv_stream(
         stream: h3::server::RequestStream<h3_quinn::RecvStream, Bytes>,
     ) -> Self {
-        HttpBody::Quic(QuicBody::Server(ServerBody::Recv(stream)))
+        HttpBody::Quic(QuicBody::Server(ServerBody::Recv(Box::new(stream))))
     }
 
     /// Create a new HttpBody from a QUIC client stream, it is intended to be used
@@ -115,7 +115,7 @@ impl HttpBody {
     pub fn client_bidi_stream(
         stream: h3::client::RequestStream<h3_quinn::BidiStream<Bytes>, Bytes>,
     ) -> Self {
-        HttpBody::Quic(QuicBody::Client(ClientBody::Bidi(stream)))
+        HttpBody::Quic(QuicBody::Client(ClientBody::Bidi(Box::new(stream))))
     }
 
     /// Create a new HttpBody from a QUIC server stream, it is intended to be used
@@ -130,7 +130,7 @@ impl HttpBody {
     pub fn server_bidi_stream(
         stream: h3::server::RequestStream<h3_quinn::BidiStream<Bytes>, Bytes>,
     ) -> Self {
-        HttpBody::Quic(QuicBody::Server(ServerBody::Bidi(stream)))
+        HttpBody::Quic(QuicBody::Server(ServerBody::Bidi(Box::new(stream))))
     }
 
     /// Create a new HttpBody from a text string
@@ -196,10 +196,7 @@ impl HttpBody {
     pub fn try_clone(&self) -> Result<Self, Error> {
         match self {
             HttpBody::Standard(content) => Ok(HttpBody::Standard(content.clone())),
-            _ => Err(Error::new(
-                std::io::ErrorKind::Other,
-                "Cannot clone stream body",
-            )),
+            _ => Err(Error::other("Cannot clone stream body")),
         }
     }
 }
@@ -366,27 +363,27 @@ impl TryInto<Vec<u8>> for HttpBody {
 #[cfg(feature = "h3")]
 impl From<h3::client::RequestStream<RecvStream, Bytes>> for HttpBody {
     fn from(value: h3::client::RequestStream<RecvStream, Bytes>) -> Self {
-        HttpBody::Quic(QuicBody::Client(ClientBody::Recv(value)))
+        HttpBody::Quic(QuicBody::Client(ClientBody::Recv(Box::new(value))))
     }
 }
 
 #[cfg(feature = "h3")]
 impl From<h3::client::RequestStream<BidiStream<Bytes>, Bytes>> for HttpBody {
     fn from(value: h3::client::RequestStream<BidiStream<Bytes>, Bytes>) -> Self {
-        HttpBody::Quic(QuicBody::Client(ClientBody::Bidi(value)))
+        HttpBody::Quic(QuicBody::Client(ClientBody::Bidi(Box::new(value))))
     }
 }
 
 #[cfg(feature = "h3")]
 impl From<h3::server::RequestStream<RecvStream, Bytes>> for HttpBody {
     fn from(value: h3::server::RequestStream<RecvStream, Bytes>) -> Self {
-        HttpBody::Quic(QuicBody::Server(ServerBody::Recv(value)))
+        HttpBody::Quic(QuicBody::Server(ServerBody::Recv(Box::new(value))))
     }
 }
 
 #[cfg(feature = "h3")]
 impl From<h3::server::RequestStream<BidiStream<Bytes>, Bytes>> for HttpBody {
     fn from(value: h3::server::RequestStream<BidiStream<Bytes>, Bytes>) -> Self {
-        HttpBody::Quic(QuicBody::Server(ServerBody::Bidi(value)))
+        HttpBody::Quic(QuicBody::Server(ServerBody::Bidi(Box::new(value))))
     }
 }
