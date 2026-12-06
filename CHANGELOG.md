@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.21](https://github.com/ararog/hyper-body-utils/compare/v0.1.20...v0.1.21) - 2026-12-06
+
+### Other
+
+- bump some deps versions
+- proper boxing of enum variants
+
 ## [0.1.20](https://github.com/ararog/hyper-body-utils/compare/v0.1.19...v0.1.20) - 2026-12-02
 
 ### Other
