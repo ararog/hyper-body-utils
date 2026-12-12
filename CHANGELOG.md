@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.22](https://github.com/ararog/hyper-body-utils/compare/v0.1.21...v0.1.22) - 2026-12-12
+
+### Other
+
+- *(deps)* update rust crate hyper to v1.13.1
+- *(deps)* bump the dependencies group with 12 updates
+- *(deps)* update redis docker tag to v8.12.2
+
 ## [0.1.21](https://github.com/ararog/hyper-body-utils/compare/v0.1.20...v0.1.21) - 2026-12-06
 
 ### Other
