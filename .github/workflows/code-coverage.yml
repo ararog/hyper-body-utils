@@ -5,6 +5,13 @@ on:
     branches:
       - main
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   cover:
     runs-on: ubuntu-latest
@@ -18,19 +25,27 @@ jobs:
           - 6379:6379
         options: --entrypoint redis-server
     steps:
-      - uses: actions/checkout@v7
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+            persist-credentials: false
+            submodules: true
+
       - name: Install Protoc
-        uses: arduino/setup-protoc@v3
+        uses: arduino/setup-protoc@c65c819552d16ad3c9b72d9dfd5ba5237b9c906b
+
       - name: Install Redis
         run: |
           apt-get update
           apt-get install -y redis-server
           redis-server --daemonize yes
           redis-cli ping
+
       - name: Generate code coverage
         run: |
           cargo +nightly tarpaulin --verbose --workspace --timeout 120 --out xml
+
       - name: Upload To codecov.io
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5
         with:
           token: ${{secrets.CODECOV_TOKEN}}
