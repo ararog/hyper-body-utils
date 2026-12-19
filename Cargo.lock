@@ -469,7 +469,7 @@ dependencies = [
 
 [[package]]
 name = "hyper-body-utils"
-version = "0.1.22"
+version = "0.1.23"
 dependencies = [
  "async-fn-stream",
  "bytes",
